@@ -1,0 +1,1 @@
+{"accepted": 800, "attempted": 2163, "minutes": 364.2, "rejects": {"attr_mismatch": 714, "missing_mention": 353, "foreign_language": 39, "role_not_stated": 64, "constraint_missing": 63, "repeat_job": 113, "structure": 14, "no_scenario": 3}}

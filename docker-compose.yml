@@ -1,0 +1,41 @@
+# Chạy toàn bộ hệ thống:  docker compose up --build
+# Chỉ chạy database để phát triển:  docker compose up -d db
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-care}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-care}
+      POSTGRES_DB: ${POSTGRES_DB:-care}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-care} -d ${POSTGRES_DB:-care}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENV: production
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-care}:${POSTGRES_PASSWORD:-care}@db:5432/${POSTGRES_DB:-care}
+      JWT_SECRET: ${JWT_SECRET:?đặt JWT_SECRET trong tệp .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@carejobs.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?đặt ADMIN_PASSWORD trong tệp .env}
+      CARE_LLM: ${CARE_LLM:-none}
+      CARE_STRATEGY: ${CARE_STRATEGY:-st3}
+      CARE_ADAPT: ${CARE_ADAPT:-m2}
+      CARE_K: ${CARE_K:-30}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      NVIDIA_API_KEY_2: ${NVIDIA_API_KEY_2:-}
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+volumes:
+  pgdata:

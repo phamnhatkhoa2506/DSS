@@ -1,0 +1,11 @@
+**/__pycache__
+**/node_modules
+frontend/dist
+.env
+*.db
+runs/*.jsonl
+runs/eval*
+runs/recommender_ft.pt
+runs/recommender_llm.pt
+kaggle
+app

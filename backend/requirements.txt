@@ -1,0 +1,12 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0
+alembic>=1.13
+psycopg[binary]>=3.2
+pyjwt>=2.8
+pydantic>=2.7
+numpy>=1.26
+pandas>=2.2
+rapidfuzz>=3.9
+requests>=2.32
+# torch: cai ban CPU trong Dockerfile (--index-url https://download.pytorch.org/whl/cpu)
