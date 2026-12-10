@@ -2183,3 +2183,4 @@
 {"key": "31d11b423f657344ca7c621d036e4efe019dd138", "out": "{\"want\": {\"role\": [\"it_support\"], \"level\": [\"lead\"], \"loc\": [\"Bình Dương\"], \"type\": [], \"skill\": [], \"company\": []}, \"avoid\": {\"role\": [], \"level\": [], \"loc\": [], \"type\": [], \"skill\": [], \"company\": []}, \"salary_min\": null, \"salary_currency\": \"VND_trieu\", \"other\": []}"}
 {"key": "97fc38c4aaab03f1d30a958b56f678bd01fc0282", "out": "{\"want\": {\"role\": [], \"level\": [], \"loc\": [], \"type\": [], \"skill\": [], \"company\": [\"VPBank\"]}, \"avoid\": {\"role\": [], \"level\": [], \"loc\": [], \"type\": [], \"skill\": [], \"company\": []}, \"salary_min\": null, \"salary_currency\": \"VND_trieu\", \"other\": []}"}
 {"key": "93b68f7a33e9ad78000b8153ac5859b361a2550d", "out": "[1]\n[2]\n[3]\n[4]\n[5]"}
+{"key": "11a8f5824dc3cb65d90ddd0a1e8cb984926e64c3", "out": "[3]\n[4]\n[9]\n[17]\n[25]"}

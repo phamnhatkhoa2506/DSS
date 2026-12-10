@@ -236,7 +236,8 @@ class Engine:
         """Doi chieu truy van cua LLM voi bang chung trong loi nguoi dung (bo nhan dien quy tac), sua 3 loi hay gap:
         - gia tri cu bi yeu cau moi thay the ("thoi cho minh xem o Ha Noi") khong phai dieu tranh -> bo khoi avoid;
         - LLM bo trong vi tri trong khi quy tac nhan ra ro rang ("nhan vien IT") -> bo sung;
-        - cap bac "muon" chi suy ra tu dieu tranh ("chua du kinh nghiem, dung goi y senior") -> bo.
+        - cap bac "muon" chi suy ra tu dieu tranh ("chua du kinh nghiem, dung goi y senior") -> bo;
+        - "o dau cung duoc tru HCM" bi LLM viet thanh danh sach moi tinh con lai -> chi giu khu vuc nguoi dung noi.
         Moi chinh sua ghi vao q.grounded de giai thich va do dem khi danh gia."""
         user = [t["text"] for t in turns if t.get("role") == "user" and t.get("kind") != "feedback"]
         said = "\n".join(user)
@@ -271,6 +272,11 @@ class Engine:
             if drop:
                 q.want["level"] = [v for v in q.want["level"] if v in stated]
                 q.grounded.append("bỏ cấp bậc " + ", ".join(drop) + " (người dùng chỉ nói điều tránh)")
+        if q.avoid["loc"] and len(q.want["loc"]) >= 5:  # "o dau cung duoc tru HCM": LLM liet ke moi tinh con lai
+            stated = {n[4:] for n in names if n.startswith("loc:")} - set(q.avoid["loc"])
+            keep = [v for v in q.want["loc"] if v in stated]
+            q.grounded.append(f"bỏ liệt kê {len(q.want['loc']) - len(keep)} khu vực (người dùng chỉ nói khu vực muốn tránh)")
+            q.want["loc"] = keep
         return q
 
     def recommend_agent(self, turns: list[dict], exclude: set[int], n: int) -> EngineResult:

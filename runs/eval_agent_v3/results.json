@@ -1,0 +1,606 @@
+{
+  "llm": "nim:nvidia/nemotron-3-ultra-550b-a55b",
+  "reused": {
+    "A:recommender": "runs/eval_agent_v2",
+    "A:care": "runs/eval_agent_v2",
+    "A:agent_rules": "runs/eval_agent_v2",
+    "B:recommender": "runs/eval_agent_v2",
+    "B:care": "runs/eval_agent_v2",
+    "B:agent_rules": "runs/eval_agent_v2"
+  },
+  "A": {
+    "overall": {
+      "recommender": {
+        "P@5(feasible)": 0.41371428571428576,
+        "nP@5(feasible)": 0.4231428571428572,
+        "Viol@5": 0.157,
+        "latency": 1.3249000000000002,
+        "llm_fail": null,
+        "relaxed": 0.0,
+        "grounded": null
+      },
+      "care": {
+        "P@5(feasible)": 0.4925714285714285,
+        "nP@5(feasible)": 0.5027619047619046,
+        "Viol@5": 0.11100000000000002,
+        "latency": 2.7821,
+        "llm_fail": null,
+        "relaxed": 0.0,
+        "grounded": null
+      },
+      "agent_rules": {
+        "P@5(feasible)": 0.432,
+        "nP@5(feasible)": 0.44142857142857145,
+        "Viol@5": 0.13999999999999999,
+        "latency": 1.77835,
+        "llm_fail": null,
+        "relaxed": 0.1,
+        "grounded": null
+      },
+      "agent": {
+        "P@5(feasible)": 0.9405714285714285,
+        "nP@5(feasible)": 0.9905714285714285,
+        "Viol@5": 0.0,
+        "latency": 0.39285000000000003,
+        "llm_fail": 0.0,
+        "relaxed": 0.125,
+        "grounded": 0.005
+      }
+    },
+    "by_category": {
+      "recommender": {
+        "basic": {
+          "P@5": 0.6,
+          "nP@5": 0.6,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.68,
+          "loc@5": 0.84,
+          "exp@5": 1.0,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 1.8244
+        },
+        "salary": {
+          "P@5": 0.616,
+          "nP@5": 0.616,
+          "Viol@5": 0.128,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.72,
+          "loc@5": 1.0,
+          "exp@5": null,
+          "salary@5": 0.7120000000000001,
+          "sal_known@5": 0.23200000000000004,
+          "company@5": null,
+          "latency": 1.0624
+        },
+        "avoid_skill": {
+          "P@5": 0.16,
+          "nP@5": 0.16,
+          "Viol@5": 0.6559999999999999,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.616,
+          "loc@5": 0.9076923076923078,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 1.5736
+        },
+        "avoid_attr": {
+          "P@5": 0.168,
+          "nP@5": 0.168,
+          "Viol@5": 0.47200000000000003,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.46399999999999997,
+          "loc@5": 0.9555555555555555,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 1.8595999999999997
+        },
+        "change": {
+          "P@5": 0.68,
+          "nP@5": 0.68,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.72,
+          "loc@5": 0.9440000000000001,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 2.0576
+        },
+        "multi": {
+          "P@5": 0.648,
+          "nP@5": 0.648,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.76,
+          "loc@5": 0.888,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 1.2564
+        },
+        "company": {
+          "P@5": 0.024000000000000004,
+          "nP@5": 0.09,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.5,
+          "loc@5": null,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": 0.024000000000000004,
+          "latency": 0.2608
+        },
+        "infeasible": {
+          "P@5": 0.0,
+          "nP@5": null,
+          "Viol@5": 0.0,
+          "Near@5": 0.68,
+          "Options@5": 1.28,
+          "role@5": 0.48,
+          "loc@5": 0.528,
+          "exp@5": 0.672,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.7044
+        }
+      },
+      "care": {
+        "basic": {
+          "P@5": 0.6880000000000002,
+          "nP@5": 0.6880000000000002,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.728,
+          "loc@5": 0.9279999999999999,
+          "exp@5": 1.0,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 1.358
+        },
+        "salary": {
+          "P@5": 0.648,
+          "nP@5": 0.648,
+          "Viol@5": 0.08,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.72,
+          "loc@5": 1.0,
+          "exp@5": null,
+          "salary@5": 0.76,
+          "sal_known@5": 0.384,
+          "company@5": null,
+          "latency": 1.3508000000000002
+        },
+        "avoid_skill": {
+          "P@5": 0.32,
+          "nP@5": 0.32,
+          "Viol@5": 0.45600000000000007,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.592,
+          "loc@5": 0.9384615384615386,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.8623999999999999
+        },
+        "avoid_attr": {
+          "P@5": 0.288,
+          "nP@5": 0.288,
+          "Viol@5": 0.35200000000000004,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.4960000000000001,
+          "loc@5": 1.0,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.8136
+        },
+        "change": {
+          "P@5": 0.728,
+          "nP@5": 0.728,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.768,
+          "loc@5": 0.96,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.5968
+        },
+        "multi": {
+          "P@5": 0.7440000000000001,
+          "nP@5": 0.7440000000000001,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.784,
+          "loc@5": 0.96,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 17.0408
+        },
+        "company": {
+          "P@5": 0.032,
+          "nP@5": 0.10333333333333332,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.5,
+          "loc@5": null,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": 0.032,
+          "latency": 0.0408
+        },
+        "infeasible": {
+          "P@5": 0.0,
+          "nP@5": null,
+          "Viol@5": 0.0,
+          "Near@5": 0.736,
+          "Options@5": 1.44,
+          "role@5": 0.488,
+          "loc@5": 0.616,
+          "exp@5": 0.632,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.19360000000000002
+        }
+      },
+      "agent_rules": {
+        "basic": {
+          "P@5": 0.616,
+          "nP@5": 0.616,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.696,
+          "loc@5": 0.84,
+          "exp@5": 1.0,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 3.6167999999999996
+        },
+        "salary": {
+          "P@5": 0.736,
+          "nP@5": 0.736,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.736,
+          "loc@5": 1.0,
+          "exp@5": null,
+          "salary@5": 1.0,
+          "sal_known@5": 0.8640000000000001,
+          "company@5": null,
+          "latency": 2.9528
+        },
+        "avoid_skill": {
+          "P@5": 0.14400000000000002,
+          "nP@5": 0.14400000000000002,
+          "Viol@5": 0.6559999999999999,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.6,
+          "loc@5": 0.9076923076923078,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 2.2424
+        },
+        "avoid_attr": {
+          "P@5": 0.17600000000000002,
+          "nP@5": 0.17600000000000002,
+          "Viol@5": 0.46399999999999997,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.456,
+          "loc@5": 0.9777777777777779,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 1.3624
+        },
+        "change": {
+          "P@5": 0.68,
+          "nP@5": 0.68,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.72,
+          "loc@5": 0.9440000000000001,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 1.4192000000000002
+        },
+        "multi": {
+          "P@5": 0.648,
+          "nP@5": 0.648,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.76,
+          "loc@5": 0.888,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 1.196
+        },
+        "company": {
+          "P@5": 0.024000000000000004,
+          "nP@5": 0.09,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.5,
+          "loc@5": null,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": 0.024000000000000004,
+          "latency": 0.2792
+        },
+        "infeasible": {
+          "P@5": 0.0,
+          "nP@5": null,
+          "Viol@5": 0.0,
+          "Near@5": 0.7280000000000001,
+          "Options@5": 1.68,
+          "role@5": 0.41600000000000004,
+          "loc@5": 0.5920000000000001,
+          "exp@5": 0.7200000000000002,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 1.158
+        }
+      },
+      "agent": {
+        "basic": {
+          "P@5": 1.0,
+          "nP@5": 1.0,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 1.0,
+          "loc@5": 1.0,
+          "exp@5": 1.0,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.42760000000000004
+        },
+        "salary": {
+          "P@5": 1.0,
+          "nP@5": 1.0,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 1.0,
+          "loc@5": 1.0,
+          "exp@5": null,
+          "salary@5": 1.0,
+          "sal_known@5": 0.76,
+          "company@5": null,
+          "latency": 0.41600000000000004
+        },
+        "avoid_skill": {
+          "P@5": 0.96,
+          "nP@5": 0.96,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 0.96,
+          "loc@5": 1.0,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.38439999999999996
+        },
+        "avoid_attr": {
+          "P@5": 1.0,
+          "nP@5": 1.0,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 1.0,
+          "loc@5": 1.0,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.35719999999999996
+        },
+        "change": {
+          "P@5": 1.0,
+          "nP@5": 1.0,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 1.0,
+          "loc@5": 1.0,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.3796
+        },
+        "multi": {
+          "P@5": 1.0,
+          "nP@5": 1.0,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 1.0,
+          "loc@5": 1.0,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.3968
+        },
+        "company": {
+          "P@5": 0.624,
+          "nP@5": 0.9740000000000001,
+          "Viol@5": 0.0,
+          "Near@5": null,
+          "Options@5": null,
+          "role@5": 1.0,
+          "loc@5": null,
+          "exp@5": null,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": 0.624,
+          "latency": 0.5068
+        },
+        "infeasible": {
+          "P@5": 0.0,
+          "nP@5": null,
+          "Viol@5": 0.0,
+          "Near@5": 0.9520000000000001,
+          "Options@5": 3.0,
+          "role@5": 0.7280000000000001,
+          "loc@5": 0.616,
+          "exp@5": 0.608,
+          "salary@5": null,
+          "sal_known@5": null,
+          "company@5": null,
+          "latency": 0.27440000000000003
+        }
+      }
+    },
+    "parse": {
+      "agent_rules": {
+        "all": 0.335,
+        "avoid": 0.81,
+        "company": 0.875,
+        "exp": 0.97,
+        "loc": 0.865,
+        "role": 0.545,
+        "salary": 1.0
+      },
+      "agent": {
+        "all": 0.99,
+        "avoid": 0.995,
+        "company": 1.0,
+        "exp": 1.0,
+        "loc": 1.0,
+        "role": 0.99,
+        "salary": 1.0
+      }
+    },
+    "tests": {
+      "agent>care": {
+        "nP@5": 0.0,
+        "Viol@5(lower)": 0.0,
+        "Near@5": 0.0
+      },
+      "agent>recommender": {
+        "nP@5": 0.0,
+        "Viol@5(lower)": 0.0,
+        "Near@5": 0.0
+      },
+      "agent>agent_rules": {
+        "nP@5": 0.0,
+        "Viol@5(lower)": 0.0,
+        "Near@5": 0.0
+      }
+    }
+  },
+  "n_A": 200,
+  "B": {
+    "summary": {
+      "recommender": {
+        "HIT@5": 0.5,
+        "HIT@10": 0.6066666666666667,
+        "NDCG@10": 0.4323493691806288,
+        "MRR@10": 0.377994708994709,
+        "Viol@5": 0.025
+      },
+      "care": {
+        "HIT@5": 0.47,
+        "HIT@10": 0.61,
+        "NDCG@10": 0.40111359379216815,
+        "MRR@10": 0.336771164021164,
+        "Viol@5": 0.0125
+      },
+      "agent_rules": {
+        "HIT@5": 0.49666666666666665,
+        "HIT@10": 0.5933333333333334,
+        "NDCG@10": 0.4335565546364855,
+        "MRR@10": 0.3841375661375661,
+        "Viol@5": 0.027500000000000004
+      },
+      "agent": {
+        "HIT@5": 0.5133333333333333,
+        "HIT@10": 0.6266666666666667,
+        "NDCG@10": 0.426349454280655,
+        "MRR@10": 0.36410185185185184,
+        "Viol@5": 0.0
+      }
+    },
+    "tests": {
+      "agent>care": {
+        "HIT@10": 0.2435,
+        "NDCG@10": 0.0405
+      },
+      "care>agent": {
+        "HIT@10": 0.8105,
+        "NDCG@10": 0.9595
+      },
+      "agent>recommender": {
+        "HIT@10": 0.217,
+        "NDCG@10": 0.6315
+      },
+      "recommender>agent": {
+        "HIT@10": 0.8235,
+        "NDCG@10": 0.3685
+      },
+      "care>recommender": {
+        "HIT@10": 0.457,
+        "NDCG@10": 0.9965
+      },
+      "recommender>care": {
+        "HIT@10": 0.628,
+        "NDCG@10": 0.0035
+      }
+    }
+  },
+  "n_B": 300
+}

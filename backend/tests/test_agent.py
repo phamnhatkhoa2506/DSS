@@ -181,6 +181,17 @@ def test_doi_chieu_truy_van_voi_loi_nguoi_dung():
     assert q.want["level"] == [] and q.avoid["level"] == ["senior", "lead"]
     q = g({"want": {"level": ["junior"]}, "avoid": {"level": ["senior"]}}, [U("Mình là junior, đừng gợi ý senior")])
     assert q.want["level"] == ["junior"]
+    # "o dau cung duoc tru HCM": LLM liet ke moi tinh con lai -> bo; khu vuc nguoi dung that su noi -> giu
+    many = ["Hà Nội", "Đà Nẵng", "Bình Dương", "Đồng Nai", "Cần Thơ", "Hải Phòng"]
+    q = g({"want": {"role": ["qa"], "loc": many}, "avoid": {"loc": ["Hồ Chí Minh"]}},
+          [U("Mình tìm tester, ở đâu cũng được trừ HCM")])
+    assert q.want["loc"] == [] and q.avoid["loc"] == ["Hồ Chí Minh"]
+    q = g({"want": {"role": ["qa"], "loc": many}, "avoid": {"loc": ["Hồ Chí Minh"]}},
+          [U("Mình tìm tester ở Hà Nội hoặc Đà Nẵng, không HCM")])
+    assert q.want["loc"] == ["Hà Nội", "Đà Nẵng"]
+    q = g({"want": {"loc": ["Hà Nội", "Đà Nẵng"]}, "avoid": {"loc": ["Hồ Chí Minh"]}},
+          [U("Tester ở HN hoặc Đà Nẵng, không HCM")])
+    assert q.want["loc"] == ["Hà Nội", "Đà Nẵng"]
 
 
 class FakeLLM:
