@@ -1,0 +1,48 @@
+{"id": 14, "category": "basic", "mode": "recommender", "used": "recommender", "latency": 1.36, "fallback": false, "note": "", "error": null}
+{"id": 14, "category": "basic", "mode": "care", "used": "care", "latency": 13.38, "fallback": false, "note": "", "error": null}
+{"id": 14, "category": "basic", "mode": "agent", "used": "agent", "latency": 20.27, "fallback": false, "note": "", "error": null}
+{"id": 17, "category": "basic", "mode": "recommender", "used": "recommender", "latency": 0.81, "fallback": false, "note": "", "error": null}
+{"id": 17, "category": "basic", "mode": "care", "used": "care", "latency": 14.29, "fallback": false, "note": "", "error": null}
+{"id": 17, "category": "basic", "mode": "agent", "used": "agent", "latency": 18.01, "fallback": false, "note": "", "error": null}
+{"id": 49, "category": "salary", "mode": "recommender", "used": "recommender", "latency": 0.42, "fallback": false, "note": "", "error": null}
+{"id": 49, "category": "salary", "mode": "care", "used": "care", "latency": 16.8, "fallback": false, "note": "", "error": null}
+{"id": 49, "category": "salary", "mode": "agent", "used": "agent", "latency": 23.84, "fallback": false, "note": "", "error": null}
+{"id": 39, "category": "salary", "mode": "recommender", "used": "recommender", "latency": 0.51, "fallback": false, "note": "", "error": null}
+{"id": 39, "category": "salary", "mode": "care", "used": "care", "latency": 17.8, "fallback": false, "note": "", "error": null}
+{"id": 39, "category": "salary", "mode": "agent", "used": "agent", "latency": 30.69, "fallback": false, "note": "", "error": null}
+{"id": 64, "category": "avoid_skill", "mode": "recommender", "used": "recommender", "latency": 0.38, "fallback": false, "note": "", "error": null}
+{"id": 64, "category": "avoid_skill", "mode": "care", "used": "care", "latency": 19.61, "fallback": false, "note": "", "error": null}
+{"id": 64, "category": "avoid_skill", "mode": "agent", "used": "agent", "latency": 23.41, "fallback": false, "note": "", "error": null}
+{"id": 66, "category": "avoid_skill", "mode": "recommender", "used": "recommender", "latency": 0.46, "fallback": false, "note": "", "error": null}
+{"id": 66, "category": "avoid_skill", "mode": "care", "used": "care", "latency": 18.43, "fallback": false, "note": "", "error": null}
+{"id": 66, "category": "avoid_skill", "mode": "agent", "used": "agent", "latency": 21.66, "fallback": false, "note": "", "error": null}
+{"id": 93, "category": "avoid_attr", "mode": "recommender", "used": "recommender", "latency": 0.45, "fallback": false, "note": "", "error": null}
+{"id": 93, "category": "avoid_attr", "mode": "care", "used": "care", "latency": 14.66, "fallback": false, "note": "", "error": null}
+{"id": 93, "category": "avoid_attr", "mode": "agent", "used": "agent", "latency": 17.07, "fallback": false, "note": "", "error": null}
+{"id": 81, "category": "avoid_attr", "mode": "recommender", "used": "recommender", "latency": 0.57, "fallback": false, "note": "", "error": null}
+{"id": 81, "category": "avoid_attr", "mode": "care", "used": "care", "latency": 26.32, "fallback": false, "note": "", "error": null}
+{"id": 81, "category": "avoid_attr", "mode": "agent", "used": "agent", "latency": 27.09, "fallback": false, "note": "", "error": null}
+{"id": 105, "category": "change", "mode": "recommender", "used": "recommender", "latency": 0.45, "fallback": false, "note": "", "error": null}
+{"id": 105, "category": "change", "mode": "care", "used": "care", "latency": 20.42, "fallback": false, "note": "", "error": null}
+{"id": 105, "category": "change", "mode": "agent", "used": "agent", "latency": 28.5, "fallback": true, "note": "LLM chưa viết được câu trả lời: TimeoutError", "error": null}
+{"id": 116, "category": "change", "mode": "recommender", "used": "recommender", "latency": 0.59, "fallback": false, "note": "", "error": null}
+{"id": 116, "category": "change", "mode": "care", "used": "care", "latency": 22.86, "fallback": true, "note": "LLM chưa viết được câu trả lời: TimeoutError", "error": null}
+{"id": 116, "category": "change", "mode": "agent", "used": "agent", "latency": 30.01, "fallback": false, "note": "", "error": null}
+{"id": 140, "category": "multi", "mode": "recommender", "used": "recommender", "latency": 0.29, "fallback": false, "note": "", "error": null}
+{"id": 140, "category": "multi", "mode": "care", "used": "care", "latency": 25.51, "fallback": true, "note": "LLM chưa viết được câu trả lời: TimeoutError", "error": null}
+{"id": 140, "category": "multi", "mode": "agent", "used": "agent", "latency": 45.7, "fallback": true, "note": "LLM chưa viết được câu trả lời: TimeoutError", "error": null}
+{"id": 145, "category": "multi", "mode": "recommender", "used": "recommender", "latency": 0.3, "fallback": false, "note": "", "error": null}
+{"id": 145, "category": "multi", "mode": "care", "used": "care", "latency": 13.19, "fallback": false, "note": "", "error": null}
+{"id": 145, "category": "multi", "mode": "agent", "used": "agent", "latency": 26.41, "fallback": false, "note": "", "error": null}
+{"id": 169, "category": "company", "mode": "recommender", "used": "recommender", "latency": 0.0, "fallback": false, "note": "", "error": null}
+{"id": 169, "category": "company", "mode": "care", "used": "recommender", "latency": 0.0, "fallback": true, "note": "", "error": null}
+{"id": 169, "category": "company", "mode": "agent", "used": "agent", "latency": 29.35, "fallback": true, "note": "LLM chưa viết được câu trả lời: TimeoutError", "error": null}
+{"id": 155, "category": "company", "mode": "recommender", "used": "recommender", "latency": 0.0, "fallback": false, "note": "", "error": null}
+{"id": 155, "category": "company", "mode": "care", "used": "recommender", "latency": 0.0, "fallback": true, "note": "", "error": null}
+{"id": 155, "category": "company", "mode": "agent", "used": "agent", "latency": 28.9, "fallback": false, "note": "", "error": null}
+{"id": 178, "category": "infeasible", "mode": "recommender", "used": "recommender", "latency": 0.58, "fallback": false, "note": "", "error": null}
+{"id": 178, "category": "infeasible", "mode": "care", "used": "care", "latency": 21.75, "fallback": false, "note": "", "error": null}
+{"id": 178, "category": "infeasible", "mode": "agent", "used": "agent", "latency": 19.11, "fallback": false, "note": "chỉ có 0 tin khớp đủ điều kiện, các tin sau là phương án nới điều kiện", "error": null}
+{"id": 189, "category": "infeasible", "mode": "recommender", "used": "recommender", "latency": 0.49, "fallback": false, "note": "", "error": null}
+{"id": 189, "category": "infeasible", "mode": "care", "used": "care", "latency": 11.22, "fallback": false, "note": "", "error": null}
+{"id": 189, "category": "infeasible", "mode": "agent", "used": "agent", "latency": 21.59, "fallback": false, "note": "chỉ có 0 tin khớp đủ điều kiện, các tin sau là phương án nới điều kiện", "error": null}
