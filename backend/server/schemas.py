@@ -81,6 +81,8 @@ class RecommendationOut(BaseModel):
     job: JobOut
     feedback: str | None = None  # like | dislike | null
     saved: bool = False
+    criteria: dict[str, float] = {}  # muc khop tung tieu chi nguoi dung da neu (role, level, loc, skill), 0..1
+    gap_skills: list[str] = []  # ky nang tin co ghi ma nguoi dung chua nhac toi
 
 
 class MessageOut(BaseModel):
@@ -92,6 +94,7 @@ class MessageOut(BaseModel):
     entities: list[str] = []
     created_at: datetime
     recommendations: list[RecommendationOut] = []
+    top_count: int = 0  # so tin trong danh sach top mo rong (0 = khong co, vd tin nhan cu)
 
 
 class ConversationOut(ORM):
@@ -107,12 +110,12 @@ class ConversationDetail(ConversationOut):
 
 
 class ConversationCreate(BaseModel):
-    mode: Literal["care", "recommender"] = "care"
+    mode: Literal["care", "recommender", "agent"] = "care"
 
 
 class SendMessageIn(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
-    mode: Literal["care", "recommender"] | None = None
+    mode: Literal["care", "recommender", "agent"] | None = None
     n: int = Field(default=5, ge=1, le=10)
 
 
@@ -137,6 +140,7 @@ class StatsOut(BaseModel):
     saved: int
     avg_latency_care_s: float | None
     avg_latency_recommender_s: float | None
+    avg_latency_agent_s: float | None = None
     replies_by_mode: dict[str, int]
     messages_per_day: list[dict]
     top_liked_jobs: list[dict]

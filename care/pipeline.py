@@ -183,6 +183,19 @@ class CarePipeline:
         return self.run(context_text(d))
 
 
+def fuse_ranks(cands: list[int], llm_ranked: list[int], w: float = 1.5, c: float = 5.0) -> list[int]:
+    """Weighted reciprocal-rank fusion of the recommender's candidate order and the LLM's order.
+
+    score(j) = w / (c + rank_rec(j)) + 1 / (c + rank_llm(j)); ties keep the recommender's order. Keeps what the
+    recommender learned about the catalog while letting the LLM pull up jobs it reads as a better fit
+    (runs/eval_fusion: chosen on validation dialogues, w = 1.5 and c = 5 for ST3)."""
+    rr = {j: i for i, j in enumerate(cands)}
+    lr = {j: i for i, j in enumerate(llm_ranked)}
+    pool = list(cands) + [j for j in llm_ranked if j not in rr]
+    score = {j: (w / (c + rr[j] + 1) if j in rr else 0.0) + (1.0 / (c + lr[j] + 1) if j in lr else 0.0) for j in pool}
+    return sorted(pool, key=lambda j: (-score[j], rr.get(j, len(rr))))
+
+
 SELF_REFLECT_PROMPT = (
     "You are writing a short description (3-4 sentences) of an external job recommender so another LLM can "
     "collaborate with it. Current description:\n{desc}\n\nNew resource about the recommender:\n{res}\n\n"

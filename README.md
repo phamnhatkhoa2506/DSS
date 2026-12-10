@@ -1,87 +1,82 @@
-# CARE Jobs: hệ thống gợi ý việc làm CNTT bằng hội thoại
+# CARE Jobs
 
-Hệ thống gồm thư viện CARE (`care/`), backend FastAPI + PostgreSQL (`backend/`) và frontend React + TypeScript (`frontend/`).
-Ứng dụng demo cũ (`app/`, không có database) vẫn được giữ nguyên để đối chiếu.
+Chatbot gợi ý việc làm CNTT. Backend FastAPI + PostgreSQL, frontend React.
 
-## Kiến trúc
+## Chạy bằng Docker (khuyên dùng)
 
-    Trình duyệt (React SPA)  --HTTPS/JSON-->  FastAPI (backend/server)  --SQLAlchemy-->  PostgreSQL
-                                                   |
-                                                   +-- care/: recommender (GCN+Transformer) + pipeline CARE
-                                                   +-- LLM: Qwen cục bộ hoặc NVIDIA NIM (biến CARE_LLM)
+Cần có Docker Desktop.
 
-- Backend: xác thực JWT (mật khẩu băm scrypt), phân quyền user/admin, hội thoại và tin nhắn lưu DB, phản hồi thích/không hợp,
-  việc đã lưu, tìm kiếm danh mục, thống kê quản trị. Migration bằng Alembic.
-- Frontend: đăng nhập/đăng ký, trò chuyện (chọn chế độ CARE hoặc chỉ recommender), lịch sử hội thoại, tìm việc, việc đã lưu,
-  trang quản trị (thống kê, người dùng, ẩn/hiện việc).
-- Khi build, frontend được FastAPI phục vụ ở đường dẫn gốc, nên chỉ cần một tiến trình web.
+**1. Tạo file `.env`**
 
-## Cơ sở dữ liệu (PostgreSQL)
+    copy .env.example .env        (macOS/Linux: cp .env.example .env)
 
-- users(id, email unique, display_name, password_hash, role, is_active, created_at)
-- jobs(idx PK, job_id, title, company, location, level, job_type, role, skills JSONB, salary, description, link, is_active)
-- conversations(id PK, user_id FK, title, mode, created_at, updated_at)
-- messages(id PK, conversation_id FK, role, text, mode, latency_s, meta JSONB, created_at)
-- recommendations(id PK, message_id FK, job_idx FK, rank, reason)
-- feedback(id PK, user_id FK, conversation_id FK, job_idx FK, value like/dislike; unique theo hội thoại + job)
-- saved_jobs(user_id FK, job_idx FK; PK ghép)
+Mở `.env` và điền:
 
-Lưu ý: cột jobs.idx trùng chỉ số trong data/catalog.jsonl mà recommender đã huấn luyện, nên không thêm hay xóa job được nếu chưa huấn luyện lại.
-Quản trị viên chỉ ẩn/hiện job (is_active); job bị ẩn không còn được gợi ý.
+- `JWT_SECRET`: chuỗi ngẫu nhiên, ít nhất 32 ký tự
+- `ADMIN_PASSWORD`: mật khẩu tài khoản quản trị
 
-## Chạy cục bộ (phát triển)
+**2. Chạy**
 
-1. Sao chép .env.example thành .env rồi điền JWT_SECRET, ADMIN_PASSWORD.
-2. Khởi động database:
+    docker compose up -d --build
 
-        docker compose up -d db
+**3. Mở** http://localhost:8000
 
-3. Backend:
+- Người dùng: đăng ký tài khoản mới.
+- Quản trị: đăng nhập bằng `ADMIN_EMAIL` và `ADMIN_PASSWORD` trong `.env`.
 
-        cd backend
-        pip install -r requirements-dev.txt     (cần torch: pip install torch)
-        python -m alembic upgrade head
-        python -m server.seed                   (nạp 994 job, tạo admin)
-        python -m uvicorn server.main:app --port 8000
+Dừng chương trình:
 
-4. Frontend (hot reload, proxy /api sang cổng 8000):
+    docker compose down
 
-        cd frontend
-        npm install
-        npm run dev                              (http://localhost:5173)
+## Bật LLM (tùy chọn)
 
-   Hoặc npm run build rồi mở http://localhost:8000 (backend phục vụ bản build).
+Mặc định `CARE_LLM=none`: chỉ dùng mô hình gợi ý, không cần API key.
 
-5. Kiểm thử backend (SQLite tạm, không cần Docker):
+Để dùng LLM qua NVIDIA NIM, sửa trong `.env`:
 
-        cd backend
-        python -m pytest -q
+    CARE_LLM=nim:nvidia/nemotron-3-ultra-550b-a55b
+    NVIDIA_API_KEY=khóa_của_bạn
 
-## Chạy toàn bộ bằng Docker
+Sau đó chạy lại `docker compose up -d`.
 
-    docker compose up --build        (cần JWT_SECRET và ADMIN_PASSWORD trong .env)
+## Chạy để phát triển (không bắt buộc)
 
-Dịch vụ api tự chạy migration và seed khi khởi động, rồi mở cổng 8000. Image dùng torch bản CPU.
+Cần Python 3.11, Node.js 22 và Docker. Trong `.env`, đặt `POSTGRES_PASSWORD=care` trước khi tạo database.
 
-## Cấu hình LLM
+Database:
 
-- CARE_LLM=none: chỉ dùng recommender (mặc định).
-- CARE_LLM=nim:nvidia/nemotron-3-ultra-550b-a55b: dùng NVIDIA NIM, khóa NVIDIA_API_KEY (và _2) đặt trong .env.
-- CARE_LLM=Qwen/Qwen2.5-1.5B-Instruct: LLM cục bộ (cần transformers).
-- CARE_STRATEGY (st1/st2/st3), CARE_ADAPT (m1/m2/m3), CARE_K (số ứng viên).
+    docker compose up -d db
 
-Nếu LLM không tải được, backend tự quay về recommender thuần và ghi chú vào câu trả lời; /api/v1/health hiển thị llm_error.
+Backend:
 
-## API chính (tiền tố /api/v1; xem thêm /docs)
+    cd backend
+    pip install torch
+    pip install -r requirements-dev.txt
+    python -m alembic upgrade head
+    python -m server.seed
+    python -m uvicorn server.main:app --port 8000
 
-- POST /auth/register, POST /auth/login, GET /auth/me
-- GET/POST /conversations, GET/DELETE /conversations/{id}, POST /conversations/{id}/messages, POST /conversations/{id}/feedback
-- GET /jobs, GET /jobs/filters, GET /jobs/{idx}; GET /saved, PUT/DELETE /saved/{idx}
-- Quản trị: GET /admin/stats, GET /admin/users, PATCH /admin/users/{id}, GET /admin/jobs, PATCH /admin/jobs/{idx}
+Frontend (mở terminal khác):
 
-## Giới hạn hiện tại
+    cd frontend
+    npm install
+    npm run dev
 
-- Token JWT lưu ở localStorage (đơn giản, nhưng nhạy với XSS); chưa có refresh token hay đăng xuất phía máy chủ.
-- Giới hạn đăng nhập sai nằm trong bộ nhớ một tiến trình; nếu chạy nhiều worker cần chuyển sang Redis.
-- Chưa có giới hạn tốc độ cho API gợi ý; với NIM bị giới hạn 40 yêu cầu mỗi phút của tài khoản.
-- Chưa có kiểm thử giao diện tự động trong repo (đã kiểm tra tay bằng Playwright).
+Mở http://localhost:5173
+
+Chạy test:
+
+    cd backend
+    python -m pytest -q
+
+## Thư mục
+
+| Thư mục | Nội dung |
+|---|---|
+| `care/` | Mô hình gợi ý và pipeline CARE |
+| `backend/` | API và database |
+| `frontend/` | Giao diện web |
+| `data/` | Dữ liệu việc làm và hội thoại |
+| `runs/` | Mô hình đã huấn luyện, kết quả đánh giá |
+| `scripts/`, `kaggle/` | Tạo dữ liệu, huấn luyện, đánh giá |
+| `app/` | Bản demo cũ |

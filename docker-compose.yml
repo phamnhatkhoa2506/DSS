@@ -32,6 +32,15 @@ services:
       CARE_STRATEGY: ${CARE_STRATEGY:-st3}
       CARE_ADAPT: ${CARE_ADAPT:-m2}
       CARE_K: ${CARE_K:-30}
+      CARE_TIMEOUT: ${CARE_TIMEOUT:-30}
+      CARE_REPLY: ${CARE_REPLY:-1}
+      CARE_REPLY_TIMEOUT: ${CARE_REPLY_TIMEOUT:-20}
+      CARE_FUSE: ${CARE_FUSE:-1}
+      CARE_FUSE_W: ${CARE_FUSE_W:-1.5}
+      CARE_FUSE_C: ${CARE_FUSE_C:-5}
+      AGENT_TIMEOUT: ${AGENT_TIMEOUT:-20}
+      AGENT_RERANK: ${AGENT_RERANK:-1}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:8000,https://lamb-engaging-adequately.ngrok-free.app}
       NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
       NVIDIA_API_KEY_2: ${NVIDIA_API_KEY_2:-}
     ports:

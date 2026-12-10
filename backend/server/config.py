@@ -29,6 +29,17 @@ class Settings:
     care_strategy = os.environ.get("CARE_STRATEGY", "st3")
     care_adapt = os.environ.get("CARE_ADAPT", "m2")
     care_k = int(os.environ.get("CARE_K", "30"))
+    care_timeout = float(os.environ.get("CARE_TIMEOUT", "30"))  # giay toi da cho mot luot CARE truoc khi quay ve recommender
+    care_reply = os.environ.get("CARE_REPLY", "1").lower() not in ("0", "false", "no")  # LLM viet cau tra loi
+    care_reply_timeout = float(os.environ.get("CARE_REPLY_TIMEOUT", "20"))
+    care_top = int(os.environ.get("CARE_TOP", "30"))  # so tin trong danh sach "Xem top" cua moi luot
+    # che do CARE: ghep thu hang recommender voi thu hang LLM (runs/eval_fusion), trong so chon tren tap val cho ST3
+    care_fuse = os.environ.get("CARE_FUSE", "1").lower() not in ("0", "false", "no")
+    care_fuse_w = float(os.environ.get("CARE_FUSE_W", "1.5"))
+    care_fuse_c = float(os.environ.get("CARE_FUSE_C", "5"))
+    # che do agent: LLM doc yeu cau thanh truy van co cau truc (care/query.py) roi tim bang care/search.py
+    agent_timeout = float(os.environ.get("AGENT_TIMEOUT", "20"))  # giay toi da cho buoc doc yeu cau
+    agent_rerank = os.environ.get("AGENT_RERANK", "1").lower() not in ("0", "false", "no")  # LLM xep lai top-k
     cors_origins = [o for o in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",") if o]
     admin_email = os.environ.get("ADMIN_EMAIL", "admin@carejobs.local")
     admin_password = os.environ.get("ADMIN_PASSWORD", "")

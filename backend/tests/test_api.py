@@ -66,3 +66,42 @@ def test_not_understood(client, user_headers):
     conv = client.post(API + "/conversations", json={}, headers=user_headers).json()
     r = client.post(API + "/conversations/" + conv["id"] + "/messages", json={"text": "xin chào"}, headers=user_headers)
     assert r.json()["recommendations"] == [] and "chưa nhận ra" in r.json()["text"]
+
+
+def test_top_mo_rong_30_tin(client, user_headers, user2_headers):
+    conv = client.post(API + "/conversations", json={"mode": "recommender"}, headers=user_headers).json()
+    reply = client.post(API + "/conversations/" + conv["id"] + "/messages", json={"text": QUERY, "n": 5},
+                        headers=user_headers).json()
+    url = API + "/conversations/" + conv["id"] + "/messages/" + str(reply["id"]) + "/top"
+    top = client.get(url, headers=user_headers).json()
+    idx = [r["job"]["idx"] for r in top]
+    assert reply["top_count"] == 30 and len(top) == 30 and len(set(idx)) == 30
+    assert idx[:5] == [r["job"]["idx"] for r in reply["recommendations"]]  # 5 tin dau trung voi chat
+    assert [r["rank"] for r in top] == list(range(1, 31))
+    assert client.get(url, headers=user2_headers).status_code == 404  # nguoi khac khong xem duoc
+
+
+def test_cham_diem_theo_tieu_chi():
+    from types import SimpleNamespace as J
+
+    from server.services.scoring import criteria_scores, gap_skills, prefs_from_meta
+
+    prefs = prefs_from_meta({"entities": ["role:backend", "level:fresher", "skill:python", "skill:sql"],
+                             "avoid": ["Hà Nội"]})
+    job = J(role="backend", level="junior", location="Đà Nẵng", skills=["python", "docker", "git", "docker"])
+    assert criteria_scores(job, prefs) == {"role": 1.0, "level": 0.5, "loc": 1.0, "skill": 0.5}
+    assert gap_skills(job, prefs) == ["docker"]  # bo ky nang da co, ky nang chung chung va ban lap
+    assert criteria_scores(J(role="qa", level="lead", location="Hà Nội", skills=[]), prefs) == {
+        "role": 0.0, "level": 0.0, "loc": 0.0, "skill": 0.0}
+    assert criteria_scores(job, prefs_from_meta(None)) == {}
+
+
+def test_api_tra_ve_diem_tung_tieu_chi(client, user_headers):
+    conv = client.post(API + "/conversations", json={"mode": "recommender"}, headers=user_headers).json()
+    reply = client.post(API + "/conversations/" + conv["id"] + "/messages", json={"text": QUERY, "n": 5},
+                        headers=user_headers).json()
+    top = client.get(API + "/conversations/" + conv["id"] + "/messages/" + str(reply["id"]) + "/top",
+                     headers=user_headers).json()
+    for r in reply["recommendations"] + top:
+        assert r["criteria"] and all(0 <= v <= 1 for v in r["criteria"].values())
+    assert top[0]["criteria"] == reply["recommendations"][0]["criteria"]

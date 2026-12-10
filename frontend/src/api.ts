@@ -3,17 +3,19 @@ export interface Job {
   idx: number; title: string; company: string; location: string; level: string; job_type: string; role: string;
   skills: string[]; salary: string | null; description: string; link: string | null; is_active: boolean;
 }
-export interface Rec { rank: number; reason: string; job: Job; feedback: "like" | "dislike" | null; saved: boolean }
+export interface Rec { rank: number; reason: string; job: Job; feedback: "like" | "dislike" | null; saved: boolean;
+  criteria: Record<string, number>; gap_skills: string[] }
 export interface Message {
   id: number; role: "user" | "assistant"; text: string; mode: string | null; latency_s: number | null;
-  entities: string[]; created_at: string; recommendations: Rec[];
+  entities: string[]; created_at: string; recommendations: Rec[]; top_count: number;
 }
-export interface Conversation { id: string; title: string; mode: "care" | "recommender"; created_at: string; updated_at: string }
+export type Mode = "care" | "recommender" | "agent";
+export interface Conversation { id: string; title: string; mode: Mode; created_at: string; updated_at: string }
 export interface ConversationDetail extends Conversation { messages: Message[] }
 export interface JobPage { items: Job[]; total: number; page: number; page_size: number }
 export interface Stats {
   users: number; conversations: number; messages: number; jobs_total: number; jobs_active: number; likes: number;
-  dislikes: number; saved: number; avg_latency_care_s: number | null; avg_latency_recommender_s: number | null;
+  dislikes: number; saved: number; avg_latency_care_s: number | null; avg_latency_recommender_s: number | null; avg_latency_agent_s: number | null;
   replies_by_mode: Record<string, number>; messages_per_day: { date: string; count: number }[];
   top_liked_jobs: { idx: number; title: string; company: string; likes: number }[];
 }
@@ -68,6 +70,7 @@ export const api = {
   conversation: (id: string) => req<ConversationDetail>("GET", "/conversations/" + id),
   deleteConversation: (id: string) => req<void>("DELETE", "/conversations/" + id),
   send: (id: string, text: string, mode: string, n: number) => req<Message>("POST", "/conversations/" + id + "/messages", { text, mode, n }),
+  top: (id: string, messageId: number) => req<Rec[]>("GET", "/conversations/" + id + "/messages/" + messageId + "/top"),
   feedback: (id: string, job_idx: number, value: "like" | "dislike") => req<void>("POST", "/conversations/" + id + "/feedback", { job_idx, value }),
   jobs: (p: { q?: string; location?: string; level?: string; role?: string; page?: number }) => req<JobPage>("GET", "/jobs" + qs({ ...p, page_size: 12 })),
   filters: () => req<{ locations: string[]; levels: string[]; roles: string[] }>("GET", "/jobs/filters"),

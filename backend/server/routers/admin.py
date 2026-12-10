@@ -40,7 +40,8 @@ def stats(db: Session = Depends(get_db)) -> StatsOut:
         likes=_count(db, select(Feedback).where(Feedback.value == "like")),
         dislikes=_count(db, select(Feedback).where(Feedback.value == "dislike")),
         saved=_count(db, select(SavedJob)), avg_latency_care_s=avg_latency("care"),
-        avg_latency_recommender_s=avg_latency("recommender"), replies_by_mode=by_mode,
+        avg_latency_recommender_s=avg_latency("recommender"), avg_latency_agent_s=avg_latency("agent"),
+        replies_by_mode=by_mode,
         messages_per_day=per_day, top_liked_jobs=top)
 
 

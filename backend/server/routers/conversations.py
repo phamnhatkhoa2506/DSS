@@ -8,6 +8,7 @@ from ..models import Conversation, Feedback, Job, Message, Recommendation, Saved
 from ..schemas import (ConversationCreate, ConversationDetail, ConversationOut, FeedbackIn, JobOut, MessageOut,
                        RecommendationOut, SendMessageIn)
 from ..services.engine import engine
+from ..services.scoring import criteria_scores, gap_skills, prefs_from_meta
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 
@@ -24,24 +25,45 @@ def get_owned(db: Session, user: User, conv_id: str) -> Conversation:
 
 
 def build_turns(db: Session, conv: Conversation) -> list[dict]:
-    """Ngu canh hoi thoai cho recommender: tin nhan va phan hoi thich/khong hop xep theo thoi gian."""
-    events = [(m.created_at, m.id, {"role": "user" if m.role == "user" else "system", "text": m.text})
-              for m in conv.messages]
+    """Ngu canh hoi thoai cho recommender: tin nhan va phan hoi thich/khong hop xep theo thoi gian.
+
+    Luot cua he thong ghi kem ten cac tin da goi y (khoa "shown") de LLM biet nguoi dung da thay gi;
+    luot phan hoi duoc danh dau kind="feedback" de khong bi doc nhu yeu cau moi."""
+    events = []
+    for m in conv.messages:
+        if m.role == "user":
+            events.append((m.created_at, m.id, {"role": "user", "text": m.text}))
+            continue
+        turn = {"role": "system", "text": m.text}
+        recs = sorted(m.recommendations, key=lambda r: r.rank)
+        if recs:
+            turn["text"] += " Các tin đã gợi ý: " + "; ".join(
+                f"[{r.rank}] {engine.label(r.job_idx)}" for r in recs) + "."
+            turn["shown"] = [r.job_idx for r in recs]
+        events.append((m.created_at, m.id, turn))
     fb = db.scalars(select(Feedback).where(Feedback.conversation_id == conv.id)).all()
     for f in fb:
         label = engine.label(f.job_idx)
         text = (f"Tin {label} nhìn khá ổn, mình thích kiểu này." if f.value == "like"
                 else f"Mình đã xem {label} rồi nhưng không hợp lắm.")
-        events.append((f.created_at, 10 ** 9 + f.id, {"role": "user", "text": text}))
+        events.append((f.created_at, 10 ** 9 + f.id,
+                       {"role": "user", "text": text, "kind": "feedback", "job": f.job_idx, "value": f.value}))
     events.sort(key=lambda e: (e[0].replace(tzinfo=None), e[1]))
     return [{"role": "system", "text": GREETING}] + [e[2] for e in events]
 
 
+def to_rec_out(job: Job, rank: int, reason: str, prefs: dict, feedback: str | None, saved: bool) -> RecommendationOut:
+    return RecommendationOut(rank=rank, reason=reason, job=JobOut.model_validate(job), feedback=feedback, saved=saved,
+                             criteria=criteria_scores(job, prefs), gap_skills=gap_skills(job, prefs))
+
+
 def to_message_out(db: Session, m: Message, user: User, fb_map: dict[int, str], saved: set[int]) -> MessageOut:
-    recs = [RecommendationOut(rank=r.rank, reason=r.reason, job=JobOut.model_validate(r.job),
-                              feedback=fb_map.get(r.job_idx), saved=r.job_idx in saved) for r in m.recommendations]
+    prefs = prefs_from_meta(m.meta)
+    recs = [to_rec_out(r.job, r.rank, r.reason, prefs, fb_map.get(r.job_idx), r.job_idx in saved)
+            for r in m.recommendations]
     return MessageOut(id=m.id, role=m.role, text=m.text, mode=m.mode, latency_s=m.latency_s,
-                      entities=(m.meta or {}).get("entities", []), created_at=m.created_at, recommendations=recs)
+                      entities=(m.meta or {}).get("entities", []), created_at=m.created_at, recommendations=recs,
+                      top_count=len((m.meta or {}).get("top", [])))
 
 
 def user_state(db: Session, user: User, conv_id: str) -> tuple[dict[int, str], set[int]]:
@@ -105,13 +127,13 @@ def send_message(conv_id: str, body: SendMessageIn, db: Session = Depends(get_db
     if not res.understood:
         text = HINT
     elif res.ranked:
-        text = ("Dựa trên những gì bạn chia sẻ, đây là " + str(len(res.ranked)) + " việc làm phù hợp nhất"
-                + (" (" + res.note + ")" if res.note else "")
-                + ". Bạn có thể bấm Thích hoặc Không hợp, hoặc nói thêm yêu cầu để mình tinh chỉnh.")
+        text = res.reply
     else:
         text = "Mình chưa còn tin nào phù hợp hơn. Bạn thử nới điều kiện (khu vực, cấp độ) nhé."
     reply = Message(conversation_id=conv.id, role="assistant", text=text, mode=res.mode if res.ranked else None,
-                    latency_s=res.latency_s if res.ranked else None, meta={"entities": res.entities})
+                    latency_s=res.latency_s if res.ranked else None,
+                    meta={"entities": res.entities, "avoid": res.avoid, "top": [[j, why] for j, why in res.top],
+                          **({"query": res.query} if res.query else {})})
     reply.recommendations = [Recommendation(job_idx=j, rank=i + 1, reason=res.reasons.get(j, ""))
                              for i, j in enumerate(res.ranked)]
     db.add(reply)
@@ -120,6 +142,22 @@ def send_message(conv_id: str, body: SendMessageIn, db: Session = Depends(get_db
     db.refresh(reply)
     fb, saved = user_state(db, user, conv.id)
     return to_message_out(db, reply, user, fb, saved)
+
+
+@router.get("/{conv_id}/messages/{message_id}/top", response_model=list[RecommendationOut])
+def message_top(conv_id: str, message_id: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """Danh sach top mo rong cua mot cau tra loi (luu tai thoi diem tra loi; bo qua tin da tat)."""
+    conv = get_owned(db, user, conv_id)
+    msg = db.get(Message, message_id)
+    if msg is None or msg.conversation_id != conv.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy tin nhắn")
+    pairs = (msg.meta or {}).get("top", [])
+    jobs = {j.idx: j for j in db.scalars(select(Job).where(Job.idx.in_([p[0] for p in pairs]),
+                                                           Job.is_active.is_(True)))}
+    fb, saved = user_state(db, user, conv.id)
+    prefs = prefs_from_meta(msg.meta)
+    return [to_rec_out(jobs[j], i + 1, why, prefs, fb.get(j), j in saved)
+            for i, (j, why) in enumerate(pairs) if j in jobs]
 
 
 @router.post("/{conv_id}/feedback", status_code=status.HTTP_204_NO_CONTENT)

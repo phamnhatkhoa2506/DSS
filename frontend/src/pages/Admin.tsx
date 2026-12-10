@@ -32,7 +32,7 @@ export default function Admin() {
     ["Người dùng", stats.users], ["Cuộc trò chuyện", stats.conversations], ["Tin nhắn", stats.messages],
     ["Việc đang hiển thị", stats.jobs_active + " / " + stats.jobs_total], ["Lượt thích", stats.likes],
     ["Lượt không hợp", stats.dislikes], ["Việc đã lưu", stats.saved],
-    ["Độ trễ CARE", fmt(stats.avg_latency_care_s)], ["Độ trễ recommender", fmt(stats.avg_latency_recommender_s)],
+    ["Độ trễ CARE", fmt(stats.avg_latency_care_s)], ["Độ trễ recommender", fmt(stats.avg_latency_recommender_s)], ["Độ trễ agent", fmt(stats.avg_latency_agent_s)],
   ] : [];
   return (
     <div className="page">
